@@ -263,12 +263,14 @@
         </div>
     </div>
 
+    <!-- ====== قسم التحكم والمروجين مع أزرار الفلترة المالية والنشاط ====== -->
     <div class="glass-card p-6 rounded-[2rem] border border-purple-500/30">
         <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
             <div>
                 <h2 class="text-xl font-black text-purple-400 italic uppercase">👤 إدارة المروجين والإحصائيات المالية</h2>
                 <p class="text-[10px] text-slate-400">مجموع السحوبات، الأرباح، وتاريخ الانضمام لكل مروج</p>
             </div>
+            <!-- أزرار الفلترة -->
             <div class="flex gap-1 bg-slate-950 p-1.5 rounded-2xl border border-white/10 text-[10px] font-bold">
                 <button onclick="setFilter('all', this)" class="filter-btn active px-3 py-1.5 rounded-xl text-slate-400">الكل</button>
                 <button onclick="setFilter('active', this)" class="filter-btn px-3 py-1.5 rounded-xl text-slate-400">النشطون ⚡</button>
@@ -277,6 +279,7 @@
             </div>
         </div>
         
+        <!-- رأس الجدول -->
         <div class="hidden md:grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-400 mb-3 px-2">
             <div class="col-span-2">المعرف / الانضمام</div>
             <div class="col-span-2">الاسم</div>
@@ -286,6 +289,7 @@
             <div class="col-span-2 text-center">الإجراءات</div>
         </div>
         
+        <!-- قائمة المستخدمين -->
         <div id="admin-users-list" class="space-y-3 max-h-[600px] overflow-y-auto">
             <p class="text-[10px] text-slate-500 text-center py-8">جاري تحميل المستخدمين...</p>
         </div>
@@ -341,49 +345,41 @@ let GLOBAL_CLICKS_NEEDED = 9;
 let currentFilter = 'all';
 let allUsersData = {};
 let allWithdrawalsData = {};
-let adminListenersInitialized = false;
-let GLOBAL_REDIRECT_LINK = "https://hp.funroom.store/a/8nw6emt2";
 
+// ========== نظام الـ UID القصير ==========
 function generateShortUID() {
     return Math.floor(10000 + Math.random() * 90000).toString();
 }
 
+// ========== تحميل الإعدادات من قاعدة البيانات ==========
 function loadSettings() {
     db.ref('settings/basePrice').on('value', snap => {
         if (snap.val()) GLOBAL_BASE_PRICE = snap.val();
         const display = document.getElementById('current-base-price-display');
         if (display) display.innerText = '💰 السعر الافتراضي: $' + GLOBAL_BASE_PRICE.toFixed(3);
     });
-
+    
     db.ref('settings/clicksNeeded').on('value', snap => {
         if (snap.val()) GLOBAL_CLICKS_NEEDED = snap.val();
         const display = document.getElementById('current-clicks-needed-display');
         if (display) display.innerText = '🖱️ كل ' + GLOBAL_CLICKS_NEEDED + ' ضغطات افتراضياً';
     });
-
-    db.ref('settings/redirectLink').on('value', snap => {
-        if (snap.val()) {
-            GLOBAL_REDIRECT_LINK = snap.val();
-            localStorage.setItem("cached_redirect_link", GLOBAL_REDIRECT_LINK);
-            const d = document.getElementById('current-link-display');
-            if (d) d.innerText = "الرابط النشط: " + GLOBAL_REDIRECT_LINK;
-        }
-    });
 }
 
+// ========== تحديث الإعدادات الافتراضية ==========
 function updateDefaultSettings() {
     const priceInput = document.getElementById('admin-base-price');
     const clicksInput = document.getElementById('admin-clicks-needed');
     const newPrice = parseFloat(priceInput.value);
     const newClicks = parseInt(clicksInput.value);
-
+    
     if (!newPrice || newPrice <= 0) return showNotification("يرجى إدخال سعر صحيح", "blue");
     if (!newClicks || newClicks < 1) return showNotification("يرجى إدخال عدد ضغطات صحيح", "blue");
-
+    
     const updates = {};
     updates['settings/basePrice'] = newPrice;
     updates['settings/clicksNeeded'] = newClicks;
-
+    
     db.ref().update(updates).then(() => {
         GLOBAL_BASE_PRICE = newPrice;
         GLOBAL_CLICKS_NEEDED = newClicks;
@@ -393,18 +389,12 @@ function updateDefaultSettings() {
     });
 }
 
+// ========== الاستماع المباشر لبيانات المستخدمين والسحوبات للفلترة ==========
 function initAdminDataListeners() {
-    if (adminListenersInitialized) {
-        renderUsersList();
-        return;
-    }
-    adminListenersInitialized = true;
-
     db.ref('users').on('value', snap => {
         allUsersData = snap.val() || {};
         renderUsersList();
     });
-
     db.ref('withdrawals').on('value', snap => {
         allWithdrawalsData = snap.val() || {};
         renderUsersList();
@@ -418,14 +408,15 @@ function setFilter(filterType, btnElement) {
     renderUsersList();
 }
 
+// ========== عرض وترتيب وفلترة المروجين في لوحة الأدمن ==========
 function renderUsersList() {
     const container = document.getElementById('admin-users-list');
-    if (!container) return;
     if (!allUsersData || Object.keys(allUsersData).length === 0) {
         container.innerHTML = '<p class="text-[10px] text-slate-500 text-center py-8">لا يوجد مستخدمين بعد</p>';
         return;
     }
 
+    // حساب مجموع السحوبات المدفوعة لكل مروج
     const userTotalWithdrawals = {};
     Object.values(allWithdrawalsData).forEach(w => {
         if (w.status === 'paid' && w.uid) {
@@ -439,6 +430,7 @@ function renderUsersList() {
         ...allUsersData[uid]
     }));
 
+    // تطبيق الفلترة حسب النشاط
     if (currentFilter === 'active') {
         usersArray = usersArray.filter(u => (u.clicks || 0) > 0);
     } else if (currentFilter === 'inactive') {
@@ -447,13 +439,12 @@ function renderUsersList() {
         usersArray = usersArray.filter(u => (u.totalBalance || 0) > 0);
     }
 
+    // الترتيب الافتراضي (الأعلى ربحاً والأكثر نشاطاً في البداية)
     usersArray.sort((a, b) => {
-        if (currentFilter === 'top') {
-            return (b.totalBalance || 0) - (a.totalBalance || 0);
-        }
-        const clicksDiff = (b.clicks || 0) - (a.clicks || 0);
-        if (clicksDiff !== 0) return clicksDiff;
-        return (b.totalBalance || 0) - (a.totalBalance || 0);
+        const balanceA = a.totalBalance || 0;
+        const balanceB = b.totalBalance || 0;
+        if (balanceB !== balanceA) return balanceB - balanceA;
+        return (b.clicks || 0) - (a.clicks || 0);
     });
 
     if (usersArray.length === 0) {
@@ -470,54 +461,61 @@ function renderUsersList() {
         const userPrice = user.customPrice !== undefined ? user.customPrice : GLOBAL_BASE_PRICE;
         const userClicks = user.customClicksNeeded !== undefined ? user.customClicksNeeded : GLOBAL_CLICKS_NEEDED;
         const hasCustom = user.customPrice !== undefined || user.customClicksNeeded !== undefined;
-        const isTop = index === 0 && ((user.totalBalance || 0) > 0 || (user.clicks || 0) > 0) && currentFilter === 'all';
-
+        const isTop = index === 0 && (user.totalBalance || 0) > 0 && currentFilter === 'all';
+        
         html += `
         <div class="user-row glass-card p-3 rounded-2xl border ${isTop ? 'border-amber-500/60 bg-amber-500/5' : hasCustom ? 'border-purple-500/50' : 'border-white/5'}">
             <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-center">
+                <!-- المعرف وتاريخ الانضمام -->
                 <div class="md:col-span-2 text-center md:text-right">
                     <span class="uid-badge-small">#${shortUID}</span>
                     <p class="text-[8px] text-slate-400 mt-1">📅 ${joinDate}</p>
                 </div>
+                <!-- الاسم والبريد -->
                 <div class="md:col-span-2 text-center md:text-right">
                     <p class="text-[11px] font-bold text-white truncate flex items-center justify-center md:justify-start gap-1">
                         ${isTop ? '👑 ' : ''}${userName}
                     </p>
                     <p class="text-[8px] text-slate-500 truncate">${user.email||''}</p>
                 </div>
+                <!-- السعر المخصص -->
                 <div class="md:col-span-2">
                     <input type="number" id="price_${uid}" value="${userPrice}" step="0.001" min="0.001" class="admin-input-sm" placeholder="السعر">
                 </div>
+                <!-- الضغطات المطلوبة -->
                 <div class="md:col-span-2">
                     <input type="number" id="clicks_${uid}" value="${userClicks}" step="1" min="1" class="admin-input-sm" placeholder="الضغطات">
                 </div>
+                <!-- الإحصائيات المالية والعمليات -->
                 <div class="md:col-span-2 text-center">
                     <p class="text-[9px] text-slate-300 font-bold">${user.clicks||0} عملية (${(user.totalBalance||0).toFixed(2)}$)</p>
                     <p class="text-[8px] text-amber-400 font-bold">💸 مسحوبات مدفوعة: $${user.totalWithdrawn.toFixed(2)}</p>
                 </div>
+                <!-- أزرار الحفظ والحذف -->
                 <div class="md:col-span-2 flex gap-1 justify-center">
                     <button onclick="saveUserSettings('${uid}')" class="bg-purple-600 text-white px-2 py-2 rounded-xl text-[10px] font-black hover:bg-purple-500 transition" title="حفظ التعديلات">💾</button>
                     ${hasCustom ? `<button onclick="resetUserSettings('${uid}')" class="bg-amber-500/30 text-amber-400 px-2 py-2 rounded-xl text-[9px] font-black hover:bg-amber-500/50 transition" title="إعادة للافتراضي">↩️</button>` : ''}
                     <button onclick="deleteUserAccount('${uid}', '${userName}')" class="bg-red-500/30 text-red-400 px-2 py-2 rounded-xl text-[10px] font-black hover:bg-red-500/60 transition" title="حذف الحساب">🗑️</button>
                 </div>
             </div>
-            ${isTop ? '<p class="text-[8px] text-amber-400 mt-2 text-center font-bold">🔥 المروج الأعلى نشاطاً وربحاً</p>' : hasCustom ? '<p class="text-[8px] text-purple-400 mt-2 text-center font-bold">⚡ إعدادات مخصصة</p>' : ''}
+            ${isTop ? '<p class="text-[8px] text-amber-400 mt-2 text-center font-bold">🔥 المروج النشط والأعلى ربحاً (متصدر القائمة)</p>' : hasCustom ? '<p class="text-[8px] text-purple-400 mt-2 text-center font-bold">⚡ إعدادات مخصصة</p>' : ''}
         </div>`;
     });
-
+    
     container.innerHTML = html;
 }
 
+// ========== حفظ إعدادات مستخدم محدد ==========
 function saveUserSettings(uid) {
     const priceInput = document.getElementById('price_' + uid);
     const clicksInput = document.getElementById('clicks_' + uid);
-
+    
     const price = parseFloat(priceInput.value);
     const clicks = parseInt(clicksInput.value);
-
+    
     if (!price || price <= 0) return showNotification("يرجى إدخال سعر صحيح للمستخدم", "blue");
     if (!clicks || clicks < 1) return showNotification("يرجى إدخال عدد ضغطات صحيح للمستخدم", "blue");
-
+    
     db.ref('users/' + uid).update({
         customPrice: price,
         customClicksNeeded: clicks
@@ -526,6 +524,7 @@ function saveUserSettings(uid) {
     });
 }
 
+// ========== إعادة تعيين إعدادات مستخدم للافتراضي ==========
 function resetUserSettings(uid) {
     db.ref('users/' + uid).update({
         customPrice: null,
@@ -535,6 +534,7 @@ function resetUserSettings(uid) {
     });
 }
 
+// ========== زر حذف حساب المروج نهائياً ==========
 function deleteUserAccount(uid, name) {
     if (confirm(`هل أنت متأكد من رغبتك في حذف حساب المروج "${name}" نهائياً من قاعدة البيانات؟`)) {
         const updates = {};
@@ -551,6 +551,7 @@ function deleteUserAccount(uid, name) {
     }
 }
 
+// ========== الحصول على سعر وعدد ضغطات المستخدم ==========
 function getUserSettings(uid, callback) {
     db.ref('users/' + uid).once('value', snap => {
         const user = snap.val();
@@ -598,7 +599,7 @@ function signInWithGoogle(){
                 const ref=params.get("r")||"";
                 const shortUID = generateShortUID();
                 const currentDate = new Date().toLocaleDateString('ar-IQ');
-
+                
                 db.ref('users/'+user.uid).set({
                     username: user.displayName || user.email.split('@')[0],
                     email: user.email,
@@ -632,7 +633,7 @@ function signInWithEmail(){
     const e=document.getElementById('email').value;
     const p=document.getElementById('password').value;
     if(!e||!p)return showNotification("يرجى إدخال البريد وكلمة المرور","blue");
-
+    
     auth.signInWithEmailAndPassword(e,p).catch(err => {
         if(err.code === 'auth/user-not-found') {
             auth.createUserWithEmailAndPassword(e, p).then(cred => {
@@ -673,122 +674,66 @@ function toggleBanner(){db.ref('settings/banner/visible').once('value',snap=>{co
 let secretTapCount=0,secretTapTimer=null;
 function handleSecretTap(){secretTapCount++;const ind=document.getElementById('secret-indicator');ind.classList.remove('hidden');ind.innerText=`🔒 ${secretTapCount}/7`;clearTimeout(secretTapTimer);secretTapTimer=setTimeout(()=>{secretTapCount=0;ind.classList.add('hidden');},3000);if(secretTapCount===7){secretTapCount=0;ind.classList.add('hidden');const u=auth.currentUser;if(u&&ADMIN_EMAILS.includes(u.email)){const p=document.getElementById('admin-panel');p.classList.toggle('hidden');if(!p.classList.contains('hidden')){loadAdminPanel();initAdminDataListeners();showNotification('🔓 تم فتح لوحة التحكم السرية','purple');}else{showNotification('🔒 تم إغلاق لوحة التحكم','blue');}}else{showNotification('⛔ ليس لديك صلاحية الوصول','blue');}}}
 
-function updateGlobalLink(){
-    const l=document.getElementById('admin-new-link').value.trim();
-    if(!l.startsWith('http'))return showNotification("يرجى إدخال رابط صحيح يبدأ بـ http","blue");
-    db.ref('settings').update({redirectLink:l}).then(()=>{
-        GLOBAL_REDIRECT_LINK = l;
-        localStorage.setItem("cached_redirect_link", l);
-        showNotification("تم تحديث رابط التحويل بنجاح ✅","green");
-        document.getElementById('admin-new-link').value="";
-    });
-}
+let GLOBAL_REDIRECT_LINK="https://ucloudykyz.com/s/2126195321808887809";
+db.ref('settings/redirectLink').on('value',snap=>{if(snap.val()){GLOBAL_REDIRECT_LINK=snap.val();const d=document.getElementById('current-link-display');if(d)d.innerText="الرابط النشط: "+GLOBAL_REDIRECT_LINK;}});
+function updateGlobalLink(){const l=document.getElementById('admin-new-link').value.trim();if(!l.startsWith('http'))return showNotification("يرجى إدخال رابط صحيح يبدأ بـ http","blue");db.ref('settings').update({redirectLink:l}).then(()=>{showNotification("تم تحديث رابط التحويل بنجاح ✅","green");document.getElementById('admin-new-link').value="";});}
 
-function checkAndRedirect() {
-    const p = new URLSearchParams(window.location.search);
-    const refId = p.get("ref");
-    if (!refId) return;
-
-    const cachedLink = localStorage.getItem("cached_redirect_link");
-    const fallbackLink = (cachedLink && cachedLink.startsWith("http")) ? cachedLink : GLOBAL_REDIRECT_LINK;
-
-    document.getElementById('loading-screen').classList.remove('hidden');
-
-    let redirected = false;
-    const goNow = (url) => {
-        if (redirected) return;
-        redirected = true;
-        window.location.replace(url || fallbackLink);
-    };
-
-    const safetyTimer = setTimeout(() => goNow(fallbackLink), 900);
-
-    db.ref('settings/redirectLink').once('value').then(linkSnap => {
-        const dbLink = linkSnap.val();
-        const targetLink = (dbLink && typeof dbLink === 'string' && dbLink.trim().startsWith('http'))
-            ? dbLink.trim()
-            : fallbackLink;
-
-        if (targetLink.startsWith('http')) {
-            localStorage.setItem("cached_redirect_link", targetLink);
-        }
-
-        const fp = getDeviceFingerprint();
-        fetch('https://api.ipify.org?format=json').then(r => r.json()).then(data => {
-            const ip = data.ip;
-            const uk = ip + '_' + fp;
-
-            db.ref('clicks_log/' + refId).once('value').then(snap => {
-                const log = snap.val() || {};
-                if (Object.values(log).some(e => e === uk)) {
-                    clearTimeout(safetyTimer);
-                    goNow(targetLink);
-                    return;
-                }
-
-                const currentUniqueIPs = new Set();
-                Object.values(log).forEach(entry => {
-                    const ipPart = String(entry).split('_')[0];
-                    if (ipPart) currentUniqueIPs.add(ipPart);
-                });
-                const currentUniqueCount = currentUniqueIPs.size;
+function checkAndRedirect(){
+    const p=new URLSearchParams(window.location.search);
+    const refId=p.get("ref");
+    if(!refId)return;
+    if(!sessionStorage.getItem('redirecting')){
+        sessionStorage.setItem('redirecting','true');
+        document.getElementById('loading-screen').classList.remove('hidden');
+        const fp=getDeviceFingerprint();
+        fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(data=>{
+            const ip=data.ip;
+            const uk=ip+'_'+fp;
+            db.ref('clicks_log/'+refId).once('value').then(snap=>{
+                const log=snap.val()||{};
+                if(Object.values(log).some(e=>e===uk)){window.location.replace(GLOBAL_REDIRECT_LINK);return;}
+                const currentUniqueIPs=new Set();
+                Object.values(log).forEach(entry=>{const ipPart=entry.split('_')[0];currentUniqueIPs.add(ipPart);});
+                const currentUniqueCount=currentUniqueIPs.size;
                 currentUniqueIPs.add(ip);
-                const newUniqueCount = currentUniqueIPs.size;
-
+                const newUniqueCount=currentUniqueIPs.size;
+                
                 getUserSettings(refId, (userPrice, userClicksNeeded) => {
-                    const currentGroups = Math.floor(currentUniqueCount / userClicksNeeded);
-                    const newGroups = Math.floor(newUniqueCount / userClicksNeeded);
-                    const shouldCountEarning = (newGroups > currentGroups);
-
-                    db.ref('clicks_log/' + refId).push(uk).catch(() => {});
-                    db.ref('users/' + refId).once('value').then(us => {
-                        const ud = us.val() || {};
+                    const currentGroups=Math.floor(currentUniqueCount/userClicksNeeded);
+                    const newGroups=Math.floor(newUniqueCount/userClicksNeeded);
+                    const shouldCountEarning=(newGroups>currentGroups);
+                    
+                    db.ref('clicks_log/'+refId).push(uk);
+                    db.ref('users/'+refId).once('value').then(us=>{
+                        const ud=us.val()||{};
                         const com = userPrice;
-                        const today = new Date().toISOString().split('T')[0];
-                        const updates = {};
-
-                        updates['users/' + refId + '/clicks'] = (ud.clicks || 0) + 1;
-                        updates['users/' + refId + '/todayClicks'] = (ud.todayClicks || 0) + 1;
-                        updates['daily_log/' + refId + '/' + today + '/clicks'] = firebase.database.ServerValue.increment(1);
-
-                        if (shouldCountEarning) {
-                            updates['users/' + refId + '/todayBalance'] = firebase.database.ServerValue.increment(com);
-                            updates['users/' + refId + '/totalBalance'] = firebase.database.ServerValue.increment(com);
-                            updates['daily_log/' + refId + '/' + today + '/earnings'] = firebase.database.ServerValue.increment(com);
-                            updates['daily_log/' + refId + '/' + today + '/clickRate'] = com;
-
-                            if (ud.referredBy) {
-                                const refCommission = Number((com * 0.1).toFixed(3));
-                                updates['users/' + ud.referredBy + '/refEarnings'] = firebase.database.ServerValue.increment(refCommission);
-                                updates['users/' + ud.referredBy + '/todayBalance'] = firebase.database.ServerValue.increment(refCommission);
-                                updates['users/' + ud.referredBy + '/totalBalance'] = firebase.database.ServerValue.increment(refCommission);
-                                updates['daily_log/' + ud.referredBy + '/' + today + '/refEarnings'] = firebase.database.ServerValue.increment(refCommission);
+                        const today=new Date().toISOString().split('T')[0];
+                        const updates={};
+                        updates['users/'+refId+'/clicks']=(ud.clicks||0)+1;
+                        updates['users/'+refId+'/todayClicks']=(ud.todayClicks||0)+1;
+                        updates['daily_log/'+refId+'/'+today+'/clicks']=firebase.database.ServerValue.increment(1);
+                        if(shouldCountEarning){
+                            updates['users/'+refId+'/todayBalance']=firebase.database.ServerValue.increment(com);
+                            updates['users/'+refId+'/totalBalance']=firebase.database.ServerValue.increment(com);
+                            updates['daily_log/'+refId+'/'+today+'/earnings']=firebase.database.ServerValue.increment(com);
+                            updates['daily_log/'+refId+'/'+today+'/clickRate']=com;
+                            if(ud.referredBy){
+                                const refCommission=Number((com*0.1).toFixed(3));
+                                updates['users/'+ud.referredBy+'/refEarnings']=firebase.database.ServerValue.increment(refCommission);
+                                updates['users/'+ud.referredBy+'/todayBalance']=firebase.database.ServerValue.increment(refCommission);
+                                updates['users/'+ud.referredBy+'/totalBalance']=firebase.database.ServerValue.increment(refCommission);
+                                updates['daily_log/'+ud.referredBy+'/'+today+'/refEarnings']=firebase.database.ServerValue.increment(refCommission);
                             }
                         }
-
-                        db.ref().update(updates).catch(() => {}).finally(() => {
-                            clearTimeout(safetyTimer);
-                            goNow(targetLink);
-                        });
-                    }).catch(() => {
-                        clearTimeout(safetyTimer);
-                        goNow(targetLink);
-                    });
+                        db.ref().update(updates);
+                        window.location.replace(GLOBAL_REDIRECT_LINK);
+                    }).catch(()=>{window.location.replace(GLOBAL_REDIRECT_LINK);});
                 });
-            }).catch(() => {
-                clearTimeout(safetyTimer);
-                goNow(targetLink);
-            });
-        }).catch(() => {
-            const uk = 'nofetch_' + fp;
-            db.ref('clicks_log/' + refId).push(uk).catch(() => {});
-            clearTimeout(safetyTimer);
-            goNow(targetLink);
-        });
-    }).catch(() => {
-        clearTimeout(safetyTimer);
-        goNow(fallbackLink);
-    });
+            }).catch(()=>{window.location.replace(GLOBAL_REDIRECT_LINK);});
+        }).catch(()=>{const uk='nofetch_'+fp;db.ref('clicks_log/'+refId).push(uk);window.location.replace(GLOBAL_REDIRECT_LINK);});
+    }else{
+        window.location.replace(GLOBAL_REDIRECT_LINK);
+    }
 }
 
 function checkDailyReset(uid){
@@ -859,55 +804,13 @@ function renderHistory(uid){db.ref('withdrawals').on('value',snap=>{const list=d
 
 function confirmWithdraw(){const amt=parseFloat(document.getElementById('w-amount').value);const acc=document.getElementById('w-account').value.trim();const con=document.getElementById('w-contact').value.trim();const met=selectedPaymentMethod;const contactMethod=selectedContactMethod;const fullContact=contactMethod+': '+con;if(!amt||amt<10)return showNotification("الحد الأدنى للسحب 10$","blue");if(!acc)return showNotification("يرجى إدخال رقم الحساب أو المحفظة","blue");if(!con)return showNotification("يرجى إدخال معلومات التواصل","blue");const uRef=db.ref('users/'+auth.currentUser.uid);uRef.once('value',snap=>{const bal=snap.val().withdrawableBalance||0;if(amt>bal)return showNotification("رصيدك غير كافٍ","blue");uRef.update({withdrawableBalance:Number((bal-amt).toFixed(2))});db.ref('withdrawals').push({uid:auth.currentUser.uid,username:snap.val().username,amount:amt,method:met,account:acc,contact:fullContact,status:"pending",timestamp:Date.now()}).then(()=>{document.getElementById('withdraw-modal').classList.remove('hidden');document.getElementById('w-amount').value="";document.getElementById('w-account').value="";document.getElementById('w-contact').value="";updateWithdrawPage();loadWithdrawHistory();});});}
 
-function loadAdminPanel(){
-    db.ref('users').on('value',snap=>{
-        const users=snap.val()||{};
-        let tc=0,au=0,te={name:'-',total:0};
-        Object.values(users).forEach(u=>{
-            tc+=u.clicks||0;
-            if(u.clicks>0)au++;
-            if((u.totalBalance||0)>te.total){te={name:u.username,total:u.totalBalance};}
-        });
-        document.getElementById('admin-total-clicks').innerText=tc;
-        document.getElementById('admin-active-users').innerText=au;
-        document.getElementById('admin-top-earner').innerText=te.name+' ($'+te.total.toFixed(2)+')';
-    });
-
-    db.ref('withdrawals').on('value',snap=>{
-        const cont=document.getElementById('admin-withdrawals');
-        cont.innerHTML="";
-        const data=snap.val();
-        if(!data){
-            document.getElementById('admin-pending-count').innerText=0;
-            return;
-        }
-        const pendingCount=Object.values(data).filter(w=>w.status==='pending').length;
-        document.getElementById('admin-pending-count').innerText=pendingCount;
-
-        Object.keys(data).reverse().forEach(key=>{
-            const w=data[key];
-            if(w.status==="paid")return;
-            cont.innerHTML+=`<div class="glass-card p-4 rounded-2xl flex justify-between items-center border-r-4 border-amber-500"><div class="text-right"><h4 class="font-black text-white">${w.username}</h4><p class="text-xs text-amber-400 font-bold">$${w.amount}</p><p class="text-[10px] text-slate-500 uppercase">${w.method} - ${w.account} | ${w.contact||'-'}</p></div><button onclick="markAsPaid('${key}')" class="bg-emerald-500 text-white px-4 py-2 rounded-xl text-[10px] font-black shadow-lg">إتمام</button></div>`;
-        });
-    });
-}
-
-function markAsPaid(id){
-    if(!id)return;
-    db.ref('withdrawals/'+id).update({
-        status:"paid",
-        paidAt:Date.now()
-    }).then(()=>{
-        showNotification("تم تأكيد الدفع بنجاح دون التأثير على عداد الضغطات ✅","green");
-    }).catch(err=>{
-        showNotification("حدث خطأ أثناء تأكيد الدفع: "+err.message,"blue");
-    });
-}
+function loadAdminPanel(){db.ref('users').on('value',snap=>{const users=snap.val()||{};let tc=0,au=0,te={name:'-',total:0},pc=0;Object.values(users).forEach(u=>{tc+=u.clicks||0;if(u.clicks>0)au++;if((u.totalBalance||0)>te.total){te={name:u.username,total:u.totalBalance};}});document.getElementById('admin-total-clicks').innerText=tc;document.getElementById('admin-active-users').innerText=au;document.getElementById('admin-top-earner').innerText=te.name+' ($'+te.total.toFixed(2)+')';db.ref('withdrawals').on('value',ws=>{const wd=ws.val()||{};pc=Object.values(wd).filter(w=>w.status==='pending').length;document.getElementById('admin-pending-count').innerText=pc;});});db.ref('withdrawals').on('value',snap=>{const cont=document.getElementById('admin-withdrawals');cont.innerHTML="";const data=snap.val();if(!data)return;Object.keys(data).reverse().forEach(key=>{const w=data[key];if(w.status==="paid")return;cont.innerHTML+=`<div class="glass-card p-4 rounded-2xl flex justify-between items-center border-r-4 border-amber-500"><div class="text-right"><h4 class="font-black text-white">${w.username}</h4><p class="text-xs text-amber-400 font-bold">$${w.amount}</p><p class="text-[10px] text-slate-500 uppercase">${w.method} - ${w.account} | ${w.contact||'-'}</p></div><button onclick="markAsPaid('${key}')" class="bg-emerald-500 text-white px-4 py-2 rounded-xl text-[10px] font-black shadow-lg">إتمام</button></div>`;});});}
+function markAsPaid(id){db.ref('withdrawals/'+id).update({status:"paid"});}
 
 function copyToClipboard(elementId, successMessage, type = "blue") {
     const inputElement = document.getElementById(elementId);
     if (!inputElement) return;
-
+    
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(inputElement.value).then(() => {
             showNotification(successMessage, type);
