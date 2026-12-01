@@ -18,8 +18,27 @@
         .btn-google { background: #fff; color: #1a1a1a; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; }
         .btn-google:hover { background: #f1f1f1; }
         input, select { background: #0f172a !important; border: 1px solid #1e293b !important; color: white !important; }
-        .uid-badge { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; font-size: 10px; font-weight: 900; padding: 3px 12px; border-radius: 20px; letter-spacing: 2px; display: inline-block; margin-top: 4px; }
-        .uid-badge-small { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; font-size: 9px; font-weight: 900; padding: 2px 10px; border-radius: 20px; letter-spacing: 1px; display: inline-block; }
+        .uid-badge { 
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 12px;
+            border-radius: 20px;
+            letter-spacing: 2px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        .uid-badge-small {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 2px 10px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            display: inline-block;
+        }
         #secret-indicator { position: fixed; bottom: 20px; left: 20px; z-index: 9999; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; }
         .modal-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 2rem; padding: 2rem; max-width: 500px; width: 100%; text-align: center; }
@@ -36,7 +55,17 @@
         .withdraw-card.selected { border-color: #3b82f6 !important; background: rgba(59, 130, 246, 0.1) !important; }
         .user-row { transition: all 0.2s; }
         .user-row:hover { background: rgba(255,255,255,0.02); }
-        .admin-input-sm { background: #0f172a !important; border: 1px solid #334155 !important; color: white !important; padding: 8px 12px !important; border-radius: 12px !important; font-size: 10px !important; font-weight: bold !important; outline: none !important; width: 100% !important; }
+        .admin-input-sm { 
+            background: #0f172a !important; 
+            border: 1px solid #334155 !important; 
+            color: white !important;
+            padding: 8px 12px !important;
+            border-radius: 12px !important;
+            font-size: 10px !important;
+            font-weight: bold !important;
+            outline: none !important;
+            width: 100% !important;
+        }
         .admin-input-sm:focus { border-color: #6366f1 !important; }
         .filter-btn { transition: all 0.2s; }
         .filter-btn.active { background: #3b82f6 !important; color: white !important; border-color: #3b82f6 !important; }
@@ -44,6 +73,7 @@
 </head>
 <body>
 
+<!-- ========== شريط التنقل مع البانر المتحرك ========== -->
 <nav id="nav" class="hidden glass-card sticky top-0 z-50 px-6 py-3 flex flex-col border-b border-white/5">
     <div class="flex justify-between items-center w-full">
         <div class="flex flex-col text-right">
@@ -69,6 +99,7 @@
     <p class="text-blue-400 font-bold">جاري تحويلك للرابط الحصري...</p>
 </div>
 
+<!-- ========== صفحة تسجيل الدخول ========== -->
 <div id="auth-section" class="min-h-screen flex items-center justify-center p-4 hero-gradient">
     <div class="glass-card p-8 rounded-[2.5rem] w-full max-w-md border-t-4 border-blue-500 shadow-2xl text-center">
         <div class="text-5xl mb-4">💰</div>
@@ -93,7 +124,9 @@
     </div>
 </div>
 
+<!-- ========== لوحة التحكم الرئيسية ========== -->
 <div id="dashboard-section" class="hidden max-w-5xl mx-auto p-4 space-y-6">
+    
     <div class="grid grid-cols-3 gap-3 text-center">
         <div class="glass-card p-4 rounded-2xl border-b-2 border-blue-500">
             <p class="text-blue-400 text-[10px] font-black italic uppercase">أرباح اليوم</p>
@@ -108,9 +141,11 @@
             <h3 id="stat-withdrawable" class="text-2xl text-emerald-400 tracking-tighter">$0.00</h3>
         </div>
     </div>
+
     <div class="glass-card p-4 rounded-2xl border border-amber-500/30 flex justify-center">
         <button onclick="claimDailyBonus()" id="bonus-btn" class="btn-gold px-6 py-3 rounded-2xl font-black text-sm shadow-lg">🎁 مكافأة اليوم</button>
     </div>
+
     <div class="glass-card p-4 rounded-2xl border border-purple-500/30">
         <h4 class="font-bold text-xs text-purple-400 mb-3 italic uppercase">👥 فريقك</h4>
         <div class="grid grid-cols-2 gap-3 text-center text-[10px]">
@@ -118,6 +153,7 @@
             <div><p class="text-slate-400 font-bold">أرباح الإحالة</p><h3 id="stat-ref-earnings" class="text-lg font-black text-purple-400">$0.00</h3></div>
         </div>
     </div>
+
     <div class="glass-card p-6 rounded-[2rem] border-r-4 border-blue-500 shadow-xl">
         <h4 class="font-bold text-xs text-blue-400 mb-4 italic uppercase tracking-widest">🚀 رابطك التسويقي (للعمليات الناجحة)</h4>
         <p class="text-[9px] text-slate-500 font-bold mb-2">انشر هذا الرابط واربح من كل عملية ناجحة 💰</p>
@@ -127,6 +163,7 @@
         </div>
         <p class="text-[8px] text-slate-600 mt-2">كل عملية ناجحة = ربح لك 💰</p>
     </div>
+
     <div class="glass-card p-6 rounded-[2rem] border-r-4 border-purple-500 shadow-xl">
         <h4 class="font-bold text-xs text-purple-400 mb-4 italic uppercase tracking-widest">👥 رابط الإحالة (لدعوة المسوّقين)</h4>
         <p class="text-[9px] text-slate-500 font-bold mb-2">انشر هذا الرابط لدعوة أصدقائك للتسجيل والربح من أرباحهم (10%)</p>
@@ -136,17 +173,20 @@
         </div>
         <p class="text-[8px] text-slate-600 mt-2">المسجلون عن طريقك يظهرون في فريقك 👥 وتربح 10% من أرباحهم</p>
     </div>
+
     <div class="glass-card p-6 rounded-[2rem] border-r-4 border-emerald-500 shadow-xl text-center">
         <h4 class="font-bold text-sm text-emerald-400 mb-4 italic uppercase">💰 طلب سحب الأرباح</h4>
         <p class="text-[10px] text-slate-400 mb-4">الحد الأدنى للسحب: 10$</p>
         <button onclick="goToWithdrawPage()" class="btn-primary w-full py-4 rounded-2xl font-black text-lg shadow-lg">💵 تقديم طلب سحب</button>
     </div>
+
     <div class="glass-card p-6 rounded-[2rem] shadow-xl">
         <h4 class="text-[10px] font-black mb-4 text-slate-500 italic uppercase tracking-widest">📋 آخر السحوبات</h4>
         <div id="user-withdraw-history" class="space-y-3 min-h-[100px]"></div>
     </div>
 </div>
 
+<!-- ========== صفحة طلب السحب المنفصلة ========== -->
 <div id="withdraw-page" class="hidden max-w-2xl mx-auto p-4 space-y-6">
     <div class="flex items-center gap-3 mb-2">
         <button onclick="goToDashboard()" class="bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-black hover:bg-slate-700 transition">⬅️ العودة للوحة التحكم</button>
@@ -183,6 +223,7 @@
     </div>
 </div>
 
+<!-- ========== لوحة الأدمن ========== -->
 <div id="admin-panel" class="hidden max-w-5xl mx-auto p-4 py-10 border-t border-red-500/20 space-y-6">
     <div class="glass-card p-6 rounded-[2rem] border border-amber-500/30">
         <h2 class="text-xl font-black text-amber-400 mb-4 italic uppercase">📢 إدارة البانر الإعلاني</h2>
@@ -197,7 +238,7 @@
     <div class="glass-card p-6 rounded-[2rem] border border-blue-500/30">
         <h2 class="text-xl font-black text-blue-400 mb-4 italic uppercase">⚙️ إدارة الروابط</h2>
         <div class="flex flex-col gap-4">
-            <p class="text-xs text-slate-400 font-bold">الرابط الافتراضي (لكل المستخدمين):</p>
+            <p class="text-xs text-slate-400 font-bold">الرابط الحالي:</p>
             <div class="flex gap-2"><input type="text" id="admin-new-link" placeholder="ضع الرابط الجديد هنا..." class="w-full p-4 rounded-2xl text-xs font-bold outline-none"><button onclick="updateGlobalLink()" class="btn-primary px-6 rounded-2xl font-black text-xs">تحديث</button></div>
             <p id="current-link-display" class="text-[10px] text-emerald-400 font-mono"></p>
             
@@ -222,12 +263,14 @@
         </div>
     </div>
 
+    <!-- ====== قسم التحكم والمروجين مع أزرار الفلترة المالية والنشاط ====== -->
     <div class="glass-card p-6 rounded-[2rem] border border-purple-500/30">
         <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
             <div>
                 <h2 class="text-xl font-black text-purple-400 italic uppercase">👤 إدارة المروجين والإحصائيات المالية</h2>
-                <p class="text-[10px] text-slate-400">تقدر تضيف رابط مخصص لكل مروج (إذا تركته فارغ، راح يشتغل الرابط الافتراضي)</p>
+                <p class="text-[10px] text-slate-400">مجموع السحوبات، الأرباح، وتاريخ الانضمام لكل مروج</p>
             </div>
+            <!-- أزرار الفلترة -->
             <div class="flex gap-1 bg-slate-950 p-1.5 rounded-2xl border border-white/10 text-[10px] font-bold">
                 <button onclick="setFilter('all', this)" class="filter-btn active px-3 py-1.5 rounded-xl text-slate-400">الكل</button>
                 <button onclick="setFilter('active', this)" class="filter-btn px-3 py-1.5 rounded-xl text-slate-400">النشطون ⚡</button>
@@ -236,16 +279,17 @@
             </div>
         </div>
         
+        <!-- رأس الجدول -->
         <div class="hidden md:grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-400 mb-3 px-2">
-            <div class="col-span-1">المعرف</div>
+            <div class="col-span-2">المعرف / الانضمام</div>
             <div class="col-span-2">الاسم</div>
-            <div class="col-span-1">السعر</div>
-            <div class="col-span-1">الضغطات</div>
-            <div class="col-span-3">الرابط المخصص</div>
-            <div class="col-span-2">المالي</div>
+            <div class="col-span-2">السعر ($)</div>
+            <div class="col-span-2">الضغطات المطلوبة</div>
+            <div class="col-span-2">المالي (الأرباح / السحوبات)</div>
             <div class="col-span-2 text-center">الإجراءات</div>
         </div>
         
+        <!-- قائمة المستخدمين -->
         <div id="admin-users-list" class="space-y-3 max-h-[600px] overflow-y-auto">
             <p class="text-[10px] text-slate-500 text-center py-8">جاري تحميل المستخدمين...</p>
         </div>
@@ -266,6 +310,7 @@
     </div>
 </div>
 
+<!-- مودال نجاح السحب -->
 <div id="withdraw-modal" class="modal-overlay hidden">
     <div class="modal-box">
         <div class="text-5xl mb-4">⏳</div>
@@ -301,10 +346,12 @@ let currentFilter = 'all';
 let allUsersData = {};
 let allWithdrawalsData = {};
 
+// ========== نظام الـ UID القصير ==========
 function generateShortUID() {
     return Math.floor(10000 + Math.random() * 90000).toString();
 }
 
+// ========== تحميل الإعدادات من قاعدة البيانات ==========
 function loadSettings() {
     db.ref('settings/basePrice').on('value', snap => {
         if (snap.val()) GLOBAL_BASE_PRICE = snap.val();
@@ -319,6 +366,7 @@ function loadSettings() {
     });
 }
 
+// ========== تحديث الإعدادات الافتراضية ==========
 function updateDefaultSettings() {
     const priceInput = document.getElementById('admin-base-price');
     const clicksInput = document.getElementById('admin-clicks-needed');
@@ -341,6 +389,7 @@ function updateDefaultSettings() {
     });
 }
 
+// ========== الاستماع المباشر لبيانات المستخدمين والسحوبات للفلترة ==========
 function initAdminDataListeners() {
     db.ref('users').on('value', snap => {
         allUsersData = snap.val() || {};
@@ -359,6 +408,7 @@ function setFilter(filterType, btnElement) {
     renderUsersList();
 }
 
+// ========== عرض وترتيب وفلترة المروجين في لوحة الأدمن ==========
 function renderUsersList() {
     const container = document.getElementById('admin-users-list');
     if (!allUsersData || Object.keys(allUsersData).length === 0) {
@@ -366,6 +416,7 @@ function renderUsersList() {
         return;
     }
 
+    // حساب مجموع السحوبات المدفوعة لكل مروج
     const userTotalWithdrawals = {};
     Object.values(allWithdrawalsData).forEach(w => {
         if (w.status === 'paid' && w.uid) {
@@ -379,6 +430,7 @@ function renderUsersList() {
         ...allUsersData[uid]
     }));
 
+    // تطبيق الفلترة حسب النشاط
     if (currentFilter === 'active') {
         usersArray = usersArray.filter(u => (u.clicks || 0) > 0);
     } else if (currentFilter === 'inactive') {
@@ -387,6 +439,7 @@ function renderUsersList() {
         usersArray = usersArray.filter(u => (u.totalBalance || 0) > 0);
     }
 
+    // الترتيب الافتراضي (الأعلى ربحاً والأكثر نشاطاً في البداية)
     usersArray.sort((a, b) => {
         const balanceA = a.totalBalance || 0;
         const balanceB = b.totalBalance || 0;
@@ -407,81 +460,81 @@ function renderUsersList() {
         const joinDate = user.joinDate || 'غير متوفر';
         const userPrice = user.customPrice !== undefined ? user.customPrice : GLOBAL_BASE_PRICE;
         const userClicks = user.customClicksNeeded !== undefined ? user.customClicksNeeded : GLOBAL_CLICKS_NEEDED;
-        const userCustomLink = user.customRedirectLink || ''; // الرابط المخصص
-        const hasCustom = user.customPrice !== undefined || user.customClicksNeeded !== undefined || userCustomLink !== '';
+        const hasCustom = user.customPrice !== undefined || user.customClicksNeeded !== undefined;
         const isTop = index === 0 && (user.totalBalance || 0) > 0 && currentFilter === 'all';
         
         html += `
         <div class="user-row glass-card p-3 rounded-2xl border ${isTop ? 'border-amber-500/60 bg-amber-500/5' : hasCustom ? 'border-purple-500/50' : 'border-white/5'}">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
-                <div class="md:col-span-1 text-center md:text-right">
+            <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-center">
+                <!-- المعرف وتاريخ الانضمام -->
+                <div class="md:col-span-2 text-center md:text-right">
                     <span class="uid-badge-small">#${shortUID}</span>
                     <p class="text-[8px] text-slate-400 mt-1">📅 ${joinDate}</p>
                 </div>
+                <!-- الاسم والبريد -->
                 <div class="md:col-span-2 text-center md:text-right">
                     <p class="text-[11px] font-bold text-white truncate flex items-center justify-center md:justify-start gap-1">
                         ${isTop ? '👑 ' : ''}${userName}
                     </p>
                     <p class="text-[8px] text-slate-500 truncate">${user.email||''}</p>
                 </div>
-                <div class="md:col-span-1">
+                <!-- السعر المخصص -->
+                <div class="md:col-span-2">
                     <input type="number" id="price_${uid}" value="${userPrice}" step="0.001" min="0.001" class="admin-input-sm" placeholder="السعر">
                 </div>
-                <div class="md:col-span-1">
+                <!-- الضغطات المطلوبة -->
+                <div class="md:col-span-2">
                     <input type="number" id="clicks_${uid}" value="${userClicks}" step="1" min="1" class="admin-input-sm" placeholder="الضغطات">
                 </div>
-                <div class="md:col-span-3">
-                    <input type="url" id="link_${uid}" value="${userCustomLink}" class="admin-input-sm" placeholder="رابط مخصص (اختياري)">
-                </div>
+                <!-- الإحصائيات المالية والعمليات -->
                 <div class="md:col-span-2 text-center">
                     <p class="text-[9px] text-slate-300 font-bold">${user.clicks||0} عملية (${(user.totalBalance||0).toFixed(2)}$)</p>
                     <p class="text-[8px] text-amber-400 font-bold">💸 مسحوبات مدفوعة: $${user.totalWithdrawn.toFixed(2)}</p>
                 </div>
+                <!-- أزرار الحفظ والحذف -->
                 <div class="md:col-span-2 flex gap-1 justify-center">
                     <button onclick="saveUserSettings('${uid}')" class="bg-purple-600 text-white px-2 py-2 rounded-xl text-[10px] font-black hover:bg-purple-500 transition" title="حفظ التعديلات">💾</button>
                     ${hasCustom ? `<button onclick="resetUserSettings('${uid}')" class="bg-amber-500/30 text-amber-400 px-2 py-2 rounded-xl text-[9px] font-black hover:bg-amber-500/50 transition" title="إعادة للافتراضي">↩️</button>` : ''}
                     <button onclick="deleteUserAccount('${uid}', '${userName}')" class="bg-red-500/30 text-red-400 px-2 py-2 rounded-xl text-[10px] font-black hover:bg-red-500/60 transition" title="حذف الحساب">🗑️</button>
                 </div>
             </div>
+            ${isTop ? '<p class="text-[8px] text-amber-400 mt-2 text-center font-bold">🔥 المروج النشط والأعلى ربحاً (متصدر القائمة)</p>' : hasCustom ? '<p class="text-[8px] text-purple-400 mt-2 text-center font-bold">⚡ إعدادات مخصصة</p>' : ''}
         </div>`;
     });
     
     container.innerHTML = html;
 }
 
+// ========== حفظ إعدادات مستخدم محدد ==========
 function saveUserSettings(uid) {
     const priceInput = document.getElementById('price_' + uid);
     const clicksInput = document.getElementById('clicks_' + uid);
-    const linkInput = document.getElementById('link_' + uid); // حقل الرابط المخصص
     
     const price = parseFloat(priceInput.value);
     const clicks = parseInt(clicksInput.value);
-    const customLink = linkInput.value.trim();
     
     if (!price || price <= 0) return showNotification("يرجى إدخال سعر صحيح للمستخدم", "blue");
     if (!clicks || clicks < 1) return showNotification("يرجى إدخال عدد ضغطات صحيح للمستخدم", "blue");
     
-    const updates = {
+    db.ref('users/' + uid).update({
         customPrice: price,
-        customClicksNeeded: clicks,
-        customRedirectLink: customLink || null // إذا كان فاضي، نخليه null
-    };
-    
-    db.ref('users/' + uid).update(updates).then(() => {
+        customClicksNeeded: clicks
+    }).then(() => {
         showNotification("تم حفظ إعدادات المروج ✅", "green");
     });
 }
 
+// ========== إعادة تعيين إعدادات مستخدم للافتراضي ==========
 function resetUserSettings(uid) {
     db.ref('users/' + uid).update({
         customPrice: null,
-        customClicksNeeded: null,
-        customRedirectLink: null
+        customClicksNeeded: null
     }).then(() => {
         showNotification("تم إعادة المروج للإعدادات الافتراضية ✅", "green");
     });
 }
 
+// ========== زر حذف حساب المروج نهائياً ==========
 function deleteUserAccount(uid, name) {
     if (confirm(`هل أنت متأكد من رغبتك في حذف حساب المروج "${name}" نهائياً من قاعدة البيانات؟`)) {
         const updates = {};
@@ -498,18 +551,17 @@ function deleteUserAccount(uid, name) {
     }
 }
 
-// تحديث دالة جلب الإعدادات عشان ترجع الرابط المخصص بعد
+// ========== الحصول على سعر وعدد ضغطات المستخدم ==========
 function getUserSettings(uid, callback) {
     db.ref('users/' + uid).once('value', snap => {
         const user = snap.val();
         if (user) {
             callback(
                 user.customPrice !== undefined ? user.customPrice : GLOBAL_BASE_PRICE,
-                user.customClicksNeeded !== undefined ? user.customClicksNeeded : GLOBAL_CLICKS_NEEDED,
-                user.customRedirectLink || null
+                user.customClicksNeeded !== undefined ? user.customClicksNeeded : GLOBAL_CLICKS_NEEDED
             );
         } else {
-            callback(GLOBAL_BASE_PRICE, GLOBAL_CLICKS_NEEDED, null);
+            callback(GLOBAL_BASE_PRICE, GLOBAL_CLICKS_NEEDED);
         }
     });
 }
@@ -537,10 +589,44 @@ function updateWithdrawPage(){const u=auth.currentUser;if(!u)return;db.ref('user
 
 function loadWithdrawHistory(){const u=auth.currentUser;if(!u)return;db.ref('withdrawals').once('value',snap=>{const data=snap.val();const container=document.getElementById('withdraw-history-table');if(!data){container.innerHTML='<p class="text-[10px] text-slate-500 text-center">لا يوجد طلبات سحب بعد</p>';return;}const withdrawals=Object.keys(data).reverse().map(k=>({id:k,...data[k]})).filter(w=>w.uid===u.uid);if(withdrawals.length===0){container.innerHTML='<p class="text-[10px] text-slate-500 text-center">لا يوجد طلبات سحب بعد</p>';return;}let html='<div class="overflow-x-auto"><table class="w-full text-[10px] text-right border-collapse"><thead><tr class="text-slate-400 border-b border-white/10"><th class="p-2">التاريخ</th><th class="p-2">المبلغ</th><th class="p-2">الطريقة</th><th class="p-2">التواصل</th><th class="p-2">الحالة</th></tr></thead><tbody>';withdrawals.forEach(w=>{const date=new Date(w.timestamp).toLocaleDateString('ar-IQ');const sc=w.status==='paid'?'text-emerald-400':'text-amber-400';const st=w.status==='paid'?'✅ تم الدفع':'⏳ قيد المراجعة';html+=`<tr class="border-b border-white/5 hover:bg-white/5"><td class="p-2 font-bold text-white">${date}</td><td class="p-2 text-emerald-400 font-black">$${w.amount}</td><td class="p-2 text-blue-400 font-bold">${w.method}</td><td class="p-2 text-purple-400 font-bold">${w.contact||'-'}</td><td class="p-2 font-black ${sc}">${st}</td></tr>`;});html+='</tbody></table></div>';container.innerHTML=html;});}
 
-// ========== تعديل تسجيل الدخول بكوجل (Redirect بدل Popup) ==========
 function signInWithGoogle(){
-    const provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithRedirect(provider); // تم التعديل هنا
+    const provider=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).then(result=>{
+        const user=result.user;
+        db.ref('users/'+user.uid).once('value').then(snap=>{
+            if(!snap.val()){
+                const params=new URLSearchParams(window.location.search);
+                const ref=params.get("r")||"";
+                const shortUID = generateShortUID();
+                const currentDate = new Date().toLocaleDateString('ar-IQ');
+                
+                db.ref('users/'+user.uid).set({
+                    username: user.displayName || user.email.split('@')[0],
+                    email: user.email,
+                    shortUID: shortUID,
+                    joinDate: currentDate,
+                    clicks: 0,
+                    todayClicks: 0,
+                    todayBalance: 0,
+                    totalBalance: 0,
+                    withdrawableBalance: 0,
+                    lastResetDay: "",
+                    referralCount: 0,
+                    refEarnings: 0,
+                    referredBy: ref || null,
+                    lastBonusDay: "",
+                    isGoogle: true
+                });
+                if(ref){
+                    db.ref('users/'+ref).transaction(d=>{
+                        if(d){ d.referralCount = (d.referralCount||0) + 1; }
+                        return d;
+                    });
+                    db.ref('referrals/'+ref).push(user.uid);
+                }
+            }
+        });
+    }).catch(err=>showNotification(err.message,"blue"));
 }
 
 function signInWithEmail(){
@@ -592,7 +678,6 @@ let GLOBAL_REDIRECT_LINK="https://ucloudykyz.com/s/2126195321808887809";
 db.ref('settings/redirectLink').on('value',snap=>{if(snap.val()){GLOBAL_REDIRECT_LINK=snap.val();const d=document.getElementById('current-link-display');if(d)d.innerText="الرابط النشط: "+GLOBAL_REDIRECT_LINK;}});
 function updateGlobalLink(){const l=document.getElementById('admin-new-link').value.trim();if(!l.startsWith('http'))return showNotification("يرجى إدخال رابط صحيح يبدأ بـ http","blue");db.ref('settings').update({redirectLink:l}).then(()=>{showNotification("تم تحديث رابط التحويل بنجاح ✅","green");document.getElementById('admin-new-link').value="";});}
 
-// ========== دالة التحويل المعدلة عشان تستخدم الرابط المخصص ==========
 function checkAndRedirect(){
     const p=new URLSearchParams(window.location.search);
     const refId=p.get("ref");
@@ -613,15 +698,7 @@ function checkAndRedirect(){
                 currentUniqueIPs.add(ip);
                 const newUniqueCount=currentUniqueIPs.size;
                 
-                // هنا نستدعي الدالة اللي تجيب السعر والضغطات والرابط المخصص
-                getUserSettings(refId, (userPrice, userClicksNeeded, userCustomLink) => {
-                    
-                    // نحدد وين راح نحول الزائر (إذا عنده رابط مخصص نستخدمه، إذا لا نستخدم الافتراضي)
-                    let finalRedirectLink = GLOBAL_REDIRECT_LINK;
-                    if (userCustomLink && userCustomLink.startsWith('http')) {
-                        finalRedirectLink = userCustomLink;
-                    }
-
+                getUserSettings(refId, (userPrice, userClicksNeeded) => {
                     const currentGroups=Math.floor(currentUniqueCount/userClicksNeeded);
                     const newGroups=Math.floor(newUniqueCount/userClicksNeeded);
                     const shouldCountEarning=(newGroups>currentGroups);
@@ -649,13 +726,12 @@ function checkAndRedirect(){
                             }
                         }
                         db.ref().update(updates);
-                        window.location.replace(finalRedirectLink); // التحويل للرابط المخصص أو الافتراضي
-                    }).catch(()=>{window.location.replace(finalRedirectLink);});
+                        window.location.replace(GLOBAL_REDIRECT_LINK);
+                    }).catch(()=>{window.location.replace(GLOBAL_REDIRECT_LINK);});
                 });
             }).catch(()=>{window.location.replace(GLOBAL_REDIRECT_LINK);});
         }).catch(()=>{const uk='nofetch_'+fp;db.ref('clicks_log/'+refId).push(uk);window.location.replace(GLOBAL_REDIRECT_LINK);});
     }else{
-        // إذا كان محول من قبل، يروح للافتراضي
         window.location.replace(GLOBAL_REDIRECT_LINK);
     }
 }
@@ -689,51 +765,8 @@ const savedTheme=localStorage.getItem('theme');if(savedTheme)document.body.style
 function showNotification(msg,type="blue"){const bg=type==='green'?'bg-emerald-600':type==='purple'?'bg-purple-600':'bg-blue-600',d=document.createElement("div");d.className=`fixed bottom-10 left-1/2 -translate-x-1/2 z-[9999] px-6 py-4 rounded-2xl text-white font-black text-sm shadow-2xl ${bg}`;d.innerText=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),4000);}
 function closeModalAndGoBack(){document.getElementById('withdraw-modal').classList.add('hidden');goToDashboard();}
 
-// ========== التعامل مع نتيجة تسجيل الدخول بعد الـ Redirect ==========
-auth.getRedirectResult().then(function(result) {
-    if (result.user) {
-        const user = result.user;
-        db.ref('users/'+user.uid).once('value').then(snap=>{
-            if(!snap.val()){
-                const params=new URLSearchParams(window.location.search);
-                const ref=params.get("r")||"";
-                const shortUID = generateShortUID();
-                const currentDate = new Date().toLocaleDateString('ar-IQ');
-                
-                db.ref('users/'+user.uid).set({
-                    username: user.displayName || user.email.split('@')[0],
-                    email: user.email,
-                    shortUID: shortUID,
-                    joinDate: currentDate,
-                    clicks: 0, todayClicks: 0, todayBalance: 0, totalBalance: 0, withdrawableBalance: 0,
-                    lastResetDay: "", referralCount: 0, refEarnings: 0, referredBy: ref || null,
-                    lastBonusDay: "", isGoogle: true
-                }).then(() => {
-                    if(ref){
-                        db.ref('users/'+ref).transaction(d=>{
-                            if(d){ d.referralCount = (d.referralCount||0) + 1; }
-                            return d;
-                        });
-                        db.ref('referrals/'+ref).push(user.uid);
-                    }
-                });
-            }
-        });
-    }
-}).catch(function(error) {
-    console.error("Redirect Error:", error);
-});
-
-auth.onAuthStateChanged(u=>{
-    if(u){
-        document.getElementById('auth-section').classList.add('hidden');
-        document.getElementById('dashboard-section').classList.remove('hidden');
-        document.getElementById('withdraw-page').classList.add('hidden');
-        document.getElementById('nav').classList.remove('hidden');
-        startFakeNotifications();
-        loadSettings();
-        db.ref('users/'+u.uid).on('value',snap=>{
-            const d=snap.val();if(!d)return;
+auth.onAuthStateChanged(u=>{if(u){document.getElementById('auth-section').classList.add('hidden');document.getElementById('dashboard-section').classList.remove('hidden');document.getElementById('withdraw-page').classList.add('hidden');document.getElementById('nav').classList.remove('hidden');startFakeNotifications();loadSettings();
+        db.ref('users/'+u.uid).on('value',snap=>{const d=snap.val();if(!d)return;
             if(!d.shortUID) {
                 const newUID = generateShortUID();
                 db.ref('users/'+u.uid).update({shortUID: newUID});
